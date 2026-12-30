@@ -1,0 +1,26 @@
+name: OSC one test of one commit
+on:
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        required: true
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.target_ref }}
+      - shell: bash
+        run: |
+          echo "tested_target_ref=${{ inputs.target_ref }}"; echo "checked-out SHA: $(git rev-parse HEAD)"
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go test ./internal/ui -run "TestTruncateHead|TestAmbiguous|TestWidths" -v
